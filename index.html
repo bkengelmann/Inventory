@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Rummage</title>
+<meta name="description" content="Every bin in the shop, labeled, photographed and searchable. Type what you need and it tells you which bin to open.">
+<meta name="theme-color" content="#1d2125">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rummage">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="hazard" aria-hidden="true"></div>
+
+<!-- ============ HOME ============ -->
+<section id="home" class="screen">
+  <header class="top">
+    <h1 class="brand"><span class="tape tape-red">Rummage</span></h1>
+    <button type="button" id="settingsBtn" class="icon-btn" aria-label="Settings and backup">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    </button>
+  </header>
+  <div class="search-wrap">
+    <svg class="search-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
+    <input id="q" type="search" placeholder="What are you looking for?" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" aria-label="Search every bin">
+    <button type="button" id="qClear" class="q-clear" aria-label="Clear search" hidden>×</button>
+  </div>
+  <div id="sampleBanner" class="banner" hidden>
+    <span>Sample bins are showing.</span>
+    <button type="button" id="bannerRemove" class="link">Remove them</button>
+  </div>
+  <p id="resultsHead" class="results-head" hidden></p>
+  <div id="list" class="list"></div>
+  <div id="empty" class="empty" hidden>
+    <p class="empty-title">No bins yet.</p>
+    <ol class="how">
+      <li>Label the bin on the shelf, like <span class="tape tape-sm">Shelf 2 · Bin C</span></li>
+      <li>Add it here with a photo and what's inside.</li>
+      <li>Later, type <b>screw</b> or <b>soldering iron</b> and it tells you which bin to open.</li>
+    </ol>
+    <button type="button" id="emptyNew" class="btn btn-yellow">+ New bin</button>
+    <button type="button" id="emptySample" class="btn btn-ghost">Try it with sample bins</button>
+  </div>
+  <button type="button" id="newBtn" class="fab" aria-label="New bin">+ Bin</button>
+</section>
+
+<!-- ============ BIN ============ -->
+<section id="bin" class="screen" hidden>
+  <header class="bar">
+    <button type="button" class="icon-btn back" data-back aria-label="Back">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M15.4 4.6 8 12l7.4 7.4-1.4 1.4L5.2 12 14 3.2z"/></svg>
+    </button>
+    <button type="button" id="editBtn" class="btn btn-steel btn-sm">Edit</button>
+  </header>
+  <div class="bin-body">
+    <div id="binPhotos" class="gallery"></div>
+    <div class="bin-head">
+      <div class="holder"><span id="binLabel" class="tape tape-lg"></span></div>
+      <p id="binWhere" class="where"></p>
+    </div>
+    <h2 class="sect">Inside <span id="binCount" class="count"></span></h2>
+    <ul id="binItems" class="items"></ul>
+    <form id="quickAdd" class="quick-add" autocomplete="off">
+      <input id="quickInput" type="text" placeholder="Add an item" enterkeyhint="done" autocapitalize="sentences" aria-label="Add an item to this bin">
+      <button type="submit" class="btn btn-yellow btn-sm">Add</button>
+    </form>
+    <div id="binNotesWrap" hidden>
+      <h2 class="sect">Notes</h2>
+      <p id="binNotes" class="notes"></p>
+    </div>
+    <p id="binStamp" class="stamp"></p>
+  </div>
+</section>
+
+<!-- ============ EDIT ============ -->
+<section id="edit" class="screen" hidden>
+  <header class="bar">
+    <button type="button" id="editCancel" class="btn btn-ghost btn-sm">Cancel</button>
+    <h2 id="editTitle" class="bar-title">New bin</h2>
+    <button type="button" id="editSave" class="btn btn-yellow btn-sm">Save</button>
+  </header>
+  <form id="editForm" class="edit-body" autocomplete="off" novalidate>
+    <label class="field">
+      <span class="lbl">Bin label</span>
+      <input id="fLabel" type="text" placeholder="Bin C" autocapitalize="words" required>
+      <span id="labelErr" class="err" hidden>Give the bin a label so you can find it on the shelf.</span>
+    </label>
+    <label class="field">
+      <span class="lbl">Where it lives</span>
+      <input id="fWhere" type="text" placeholder="Shelf 2" list="whereList" autocapitalize="words">
+      <datalist id="whereList"></datalist>
+    </label>
+    <div class="field">
+      <span class="lbl">Photos</span>
+      <div id="fPhotos" class="photo-grid"></div>
+      <div class="photo-btns">
+        <label class="btn btn-steel"><input id="fCamera" type="file" accept="image/*" capture="environment" hidden>Take photo</label>
+        <label class="btn btn-steel"><input id="fLibrary" type="file" accept="image/*" multiple hidden>From library</label>
+      </div>
+      <p id="photoBusy" class="hint" hidden>Saving photo…</p>
+    </div>
+    <div class="field">
+      <span class="lbl">What's inside</span>
+      <div class="add-row">
+        <input id="fItem" type="text" placeholder="#8 wood screws" enterkeyhint="done" autocapitalize="sentences" aria-label="Item name">
+        <button type="button" id="fItemAdd" class="btn btn-yellow btn-sm">Add</button>
+      </div>
+      <p class="hint">One thing at a time. A pasted list is split by line.</p>
+      <ul id="fItems" class="edit-items"></ul>
+    </div>
+    <label class="field">
+      <span class="lbl">Notes</span>
+      <textarea id="fNotes" rows="3" placeholder="Anything else worth knowing"></textarea>
+    </label>
+    <button type="button" id="editDelete" class="btn btn-danger" hidden>Delete this bin</button>
+  </form>
+</section>
+
+<!-- ============ PHOTO VIEWER ============ -->
+<div id="viewer" class="viewer" hidden>
+  <div id="viewerScroll" class="viewer-scroll"><img id="viewerImg" alt=""></div>
+  <button type="button" id="viewerClose" class="icon-btn viewer-close" aria-label="Close photo">×</button>
+  <button type="button" id="viewerPrev" class="icon-btn viewer-nav prev" aria-label="Previous photo">‹</button>
+  <button type="button" id="viewerNext" class="icon-btn viewer-nav next" aria-label="Next photo">›</button>
+  <p class="viewer-hint">Tap to zoom</p>
+</div>
+
+<!-- ============ SHEET (menus, questions, settings) ============ -->
+<div id="sheetWrap" class="sheet-wrap" hidden>
+  <div id="sheet" class="sheet" role="dialog" aria-modal="true"></div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<input id="importFile" type="file" accept=".json,application/json,text/plain" hidden>
+
+<script src="app.js"></script>
+</body>
+</html>
